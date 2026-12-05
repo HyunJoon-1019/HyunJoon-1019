@@ -6,32 +6,36 @@ Windows · macOS · Linux 에서 동작하는 라이브러리를 설계하고, �
 
 ---
 
-## 공개 프로젝트
+## DBExplorer — 29종 DB를 다루는 크로스플랫폼 관리 도구
 
-DBMS 관리 도구를 만들기 위해 직접 설계·구현한 라이브러리 3종입니다.
-공개 저장소에는 **API 헤더 · 문서 · 테스트 · 샘플**을 올려두었고, 구현부는 비공개입니다.
+[![DBExplorer](https://raw.githubusercontent.com/HyunJoon-1019/DBExplorer/main/docs/images/01-main-ui.png)](https://github.com/HyunJoon-1019/DBExplorer)
 
-| 프로젝트 | 설명 | 규모 |
-|---|---|---|
-| **[JDBCHelper](https://github.com/HyunJoon-1019/JDBCHelper)** [![](https://github.com/HyunJoon-1019/JDBCHelper/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/JDBCHelper/actions/workflows/headers.yml) | C/C++에서 **29종 DB**에 접속하는 JNI 브리지. JVM 내장으로 Java 설치 불필요 | C++ 78,700줄 · C ABI 320개 함수 |
-| **[DBExplorerUI](https://github.com/HyunJoon-1019/DBExplorerUI)** [![](https://github.com/HyunJoon-1019/DBExplorerUI/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/DBExplorerUI/actions/workflows/headers.yml) | Qt 기반 DBMS 도구 UI 라이브러리. 컴포넌트 **42종** | C++ 23,300줄 · 단위 테스트 22개 |
-| **[FileDBHelper](https://github.com/HyunJoon-1019/FileDBHelper)** [![](https://github.com/HyunJoon-1019/FileDBHelper/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/FileDBHelper/actions/workflows/headers.yml) | DuckDB 기반 Parquet 읽기/쓰기. 단일 C ABI로 C#·Python에서도 사용 | C++ 5,300줄 · API 19개 |
+Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런타임 로드 플러그인**으로 분리해, 신규 DB 추가가 코어 수정 없이 끝나도록 설계했습니다. 필요한 기반 라이브러리는 직접 만들었습니다.
 
-[![DBExplorerUI 샘플 애플리케이션](https://raw.githubusercontent.com/HyunJoon-1019/DBExplorerUI/main/docs/images/01-sql-editor.png)](https://github.com/HyunJoon-1019/DBExplorerUI)
+| 구성 | 역할 | 규모 |
+|---|---|---:|
+| [**DBExplorer**](https://github.com/HyunJoon-1019/DBExplorer) | 본체 · 코어 · DB 플러그인 29종 | 126,299줄 |
+| └ DBExplorer-Probe | 27종 DB 3계층 자동 검증 스위트 | 29,364줄 |
+| [**JDBCHelper**](https://github.com/HyunJoon-1019/JDBCHelper) [![](https://github.com/HyunJoon-1019/JDBCHelper/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/JDBCHelper/actions/workflows/headers.yml) | JNI 브리지 + 내장 JVM + SSH 터널링 | 78,732줄 |
+| [**DBExplorerUI**](https://github.com/HyunJoon-1019/DBExplorerUI) [![](https://github.com/HyunJoon-1019/DBExplorerUI/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/DBExplorerUI/actions/workflows/headers.yml) | Qt 컴포넌트 라이브러리 42종 | 23,289줄 |
+| [**FileDBHelper**](https://github.com/HyunJoon-1019/FileDBHelper) [![](https://github.com/HyunJoon-1019/FileDBHelper/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/FileDBHelper/actions/workflows/headers.yml) | DuckDB 기반 Parquet 입출력 | 5,312줄 |
+| | | **263,000줄** |
 
-<sub>DBExplorerUI 샘플 애플리케이션 — SQL 에디터, 스키마 트리, 속성 그리드, 로그·터미널 패널</sub>
+공개 저장소에는 **실행 화면 · 아키텍처 인터페이스 · API 헤더 · 문서 · 테스트**를 올려두었고, 구현부는 비공개입니다.
 
 ---
 
 ## 작업의 성격
 
-**국산 DBMS 커버리지** — Altibase · Tibero · CUBRID · Goldilocks · SUNDB · Machbase 를 Oracle · SAP HANA · Snowflake · BigQuery 와 동일한 인터페이스로 다룹니다. 어댑터 패턴으로 DB별 차이(페이지네이션 문법, 타입 매핑, 메타데이터 질의)를 격리해, 상위 API는 DB 종류와 무관하게 유지됩니다.
+**플러그인 아키텍처** — 29개 DB가 각각 독립 DLL로 빌드되어 `QPluginLoader` 로 로드됩니다. 플러그인이 구현할 계약은 팩토리 메서드 17개짜리 인터페이스 하나인데, 그중 **필수는 4개뿐이고 나머지는 `nullptr` 기본 구현**입니다. ASH 모니터처럼 Oracle 계열에만 있는 기능은 해당 플러그인만 구현하고, 코어는 반환값으로 메뉴 노출을 결정합니다. SQLite 같은 경량 DB도 같은 인터페이스로 붙습니다.
+
+**국산 DBMS 커버리지** — Altibase · Tibero · CUBRID · Goldilocks · SunDB · MachBase 를 Oracle · SAP HANA · Snowflake · BigQuery 와 동일한 인터페이스로 다룹니다. 국내 현장은 Oracle 과 국산 DB 가 섞여 있는데 보통 도구를 따로 써야 합니다.
 
 **C ABI 설계** — 공개 함수 전부 `noexcept`, 객체 포인터 대신 64비트 핸들을 반환합니다. C++ 예외가 모듈 경계를 넘지 않으므로 C#(P/Invoke)·Python(ctypes) 바인딩이 추가 래퍼 없이 붙습니다. CI가 매 푸시마다 공개 헤더를 **순수 C11로 컴파일해** 이 계약이 깨지지 않았는지 검증합니다.
 
-**MFC → Qt 마이그레이션** — DBExplorerUI의 모든 컴포넌트에 대응하는 MFC 클래스를 문서에 매핑해 두었습니다. 레거시 Windows 데스크톱 코드를 크로스플랫폼으로 옮기는 경로를 설계한 결과물입니다.
+**테스트를 도구로 만들기** — 27종 DB를 Unit / Smoke / GUI 3계층으로 검증하는 전용 하네스를 별도로 만들었습니다. GUI 계층은 플러그인을 실제로 로드해 offscreen 위젯을 띄우고 셀 텍스트까지 확인합니다. 헤드리스 CLI 와 Markdown 리포트를 지원해 CI 에 그대로 물릴 수 있습니다.
 
-**검증 가능한 상태로 공개** — 헤더 125개가 독립 컴파일되는지 CI로 확인합니다. 다른 헤더를 먼저 포함할 필요가 없고 include guard가 제대로 걸려 있다는 뜻이며, 라이브러리를 쓰는 쪽이 포함 순서를 고민하지 않아도 됩니다.
+**MFC → Qt 마이그레이션** — DBExplorerUI 의 모든 컴포넌트에 대응하는 MFC 클래스를 문서에 매핑해 두었습니다. 레거시 Windows 데스크톱 코드를 크로스플랫폼으로 옮기는 경로를 설계한 결과물입니다.
 
 ---
 
