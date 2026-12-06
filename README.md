@@ -14,7 +14,7 @@ Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런�
 
 | 구성 | 역할 | 규모 |
 |---|---|---:|
-| [**DBExplorer**](https://github.com/HyunJoon-1019/DBExplorer) [![](https://github.com/HyunJoon-1019/DBExplorer/actions/workflows/docs.yml/badge.svg)](https://github.com/HyunJoon-1019/DBExplorer/actions/workflows/docs.yml) | 본체 · 코어 · DB 플러그인 29종 | 126,299줄 |
+| [**DBExplorer**](https://github.com/HyunJoon-1019/DBExplorer) [![](https://github.com/HyunJoon-1019/DBExplorer/actions/workflows/interfaces.yml/badge.svg)](https://github.com/HyunJoon-1019/DBExplorer/actions/workflows/interfaces.yml) | 본체 · 코어 · DB 플러그인 29종 | 126,299줄 |
 | └ DBExplorer-Probe | 27종 DB 3계층 자동 검증 스위트 | 29,364줄 |
 | [**JDBCHelper**](https://github.com/HyunJoon-1019/JDBCHelper) [![](https://github.com/HyunJoon-1019/JDBCHelper/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/JDBCHelper/actions/workflows/headers.yml) | JNI 브리지 + 내장 JVM + SSH 터널링 | 78,732줄 |
 | [**DBExplorerUI**](https://github.com/HyunJoon-1019/DBExplorerUI) [![](https://github.com/HyunJoon-1019/DBExplorerUI/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/DBExplorerUI/actions/workflows/headers.yml) | Qt 컴포넌트 라이브러리 42종 | 23,289줄 |
