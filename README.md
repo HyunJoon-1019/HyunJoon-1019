@@ -57,12 +57,6 @@ Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런�
 
 25만 행(33.41 MB) JSONL 기준 **166.6 ms(200.6 MB/s)** 로 컬럼화하고, 전체 텍스트 스캔은 **11.42 ms** 로 순수 JS(`47.43 ms`) 대비 4.15배 빠릅니다.
 
-**[CanonDB](https://github.com/HyunJoon-1019/CanonDB)** [![](https://github.com/HyunJoon-1019/CanonDB/actions/workflows/ci.yml/badge.svg)](https://github.com/HyunJoon-1019/CanonDB/actions/workflows/ci.yml) — C++20 엄격 고정 폭 스키마 임베디드 RDBMS 엔진 *(100% 오픈소스)*
-
-SQLite의 무설치 단일 파일 임베디드 특성과 RDBMS의 스키마·관계형 연산을 결합하면서, `VARCHAR`·`TEXT`·`BLOB` 같은 가변 길이 타입과 암묵적 형 변환을 완전히 배제한 스토리지 엔진입니다. 8 KB Clock 버퍼 풀, 고정 키 B+Tree 영속 인덱스, `BEGIN` / `COMMIT` / `ROLLBACK` 기반 **MVCC Snapshot Isolation**, 그리고 페이지 델타 기반 **ARIES Redo/Undo WAL**(`.cdb.wal`)을 직접 구현했으며 SQL 실행기(`JOIN`, `GROUP BY`, `ORDER BY`, `EXPLAIN`), REPL CLI, 순수 C11 ABI 를 함께 제공합니다.
-
-11,000행 적재(3개 B+Tree 인덱스 구축 포함) 기준 **16,370 rows/sec**(671.97 ms), B+Tree 포인트 조회 `p50=0.006 ms`, `10k × 1k` HashJoin + GroupBy 집계 `p50=3.442 ms` 를 기록하며, GoogleTest 5건 + C11 ABI 테스트 1건이 Windows · Linux · macOS Debug/Release 에서 통과합니다.
-
 ---
 
 ## 작업의 성격
