@@ -27,11 +27,11 @@ Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런�
 
 ## 그 밖에
 
-**[CoreKit](https://github.com/HyunJoon-1019/CoreKit)** — C++17 크로스플랫폼 산업용 유틸리티 프레임워크
+**[CoreKit](https://github.com/HyunJoon-1019/CoreKit)** [![](https://github.com/HyunJoon-1019/CoreKit/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/CoreKit/actions/workflows/headers.yml) — C++17 크로스플랫폼 산업용 유틸리티 프레임워크
 
 업무용 데스크톱/서버 애플리케이션이 매번 다시 만들게 되는 기반 기능을 12개 모듈로 묶었습니다. 네트워크 모듈이 가장 큰데(13,286줄) ACME 인증서 자동 발급, mDNS 장비 탐색, NAT 포트 매핑, HTTP/WebSocket 서버·클라이언트, SMTP까지 들어 있습니다.
 
-오류는 예외 대신 `Result<T>` 로 돌려 C ABI 경계를 안전하게 넘기고, 모든 모듈이 `IModule` 공통 수명주기를 따릅니다. 검증 테스트는 GoogleTest 기반 28종이며, 네트워크는 실제로 서버를 띄워 통신시키는 통합 테스트를 포함합니다.
+오류는 예외 대신 `Result<T>` 로 돌려 C ABI 경계를 안전하게 넘기고, 모든 모듈이 `IModule` 공통 수명주기를 따릅니다. 검증 테스트는 GoogleTest 기반 27종 174개 케이스로 전부 통과하며, 네트워크는 실제로 서버를 띄워 통신시키는 통합 테스트를 포함합니다. AddressSanitizer 를 켠 Debug 빌드에서도 같은 174개가 통과합니다.
 
 **[Sentinel](https://github.com/HyunJoon-1019/Sentinel)** — Header-only C++ 크래시 포렌식 라이브러리 (Windows · macOS)
 
