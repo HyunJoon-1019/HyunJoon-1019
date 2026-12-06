@@ -45,6 +45,18 @@ Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런�
 
 검증은 **외부에서 공표된 벡터로만** 판정합니다. 자기가 만든 해시를 자기가 다시 읽는 왕복 테스트는 구현이 표준과 전혀 다른 값을 내도 전부 통과하기 때문입니다 — 직접 쓴 Argon2id 와 bcrypt 가 실제로 그 상태였고, 표준 벡터를 넣고 나서야 드러났습니다. 지금은 119건이 Release · Debug 양쪽에서 통과하고, 기대값 자체도 CI 가 파이썬으로 다시 계산해 대조합니다(Argon2 는 독립 구현을 함께 넣어 RFC 9106 공표 벡터부터 스스로 검증합니다).
 
+**[ChronoStore](https://github.com/HyunJoon-1019/ChronoStore)** [![](https://github.com/HyunJoon-1019/ChronoStore/actions/workflows/ci.yml/badge.svg)](https://github.com/HyunJoon-1019/ChronoStore/actions/workflows/ci.yml) — C++20 임베디드 시계열·로그 스토리지 엔진 *(100% 오픈소스)*
+
+기존 프로젝트가 데이터베이스 연동·관리 도구 중심이었다면, ChronoStore 는 디스크 포맷(`.tsseg`)·WAL·인덱스·압축을 바닥부터 직접 설계한 저장 엔진입니다. Gorilla Delta-of-Delta 타임스탬프와 bit-exact `double` XOR 압축을 구현했고, CRC-32 기반 WAL 크래시 테일 복구와 `mmap` 기반 Zero-Copy 범위 조회, 순수 C11 ABI 를 함께 제공합니다.
+
+배치 적재 100만 포인트(100 시리즈) 기준 **3,563,130 points/sec**(0.281 s, 압축률 2.43x), 단일 시리즈 3.6k 포인트 범위 조회 `p50=0.190 ms` 를 기록하며, GoogleTest 29건 + C11 ABI 테스트 1건 총 30건이 Debug · Release 에서 통과합니다.
+
+**[PulseGrid](https://github.com/HyunJoon-1019/PulseGrid)** [![](https://github.com/HyunJoon-1019/PulseGrid/actions/workflows/ci.yml/badge.svg)](https://github.com/HyunJoon-1019/PulseGrid/actions/workflows/ci.yml) · [라이브 데모](https://hyunjoon-1019.github.io/PulseGrid/) — C++20 WebAssembly 브라우저 대용량 로그·텔레메트리 분석기 *(100% 오픈소스)*
+
+로컬 CSV · JSONL · Nginx · 앱 로그 파일을 서버 업로드 없이 브라우저 안에서 바로 분석하는 제로 인스톨 웹 도구입니다. Web Worker 가 파일을 4 MB 청크 단위로 WASM 선형 메모리(`HEAPU8`)에 직접 스트리밍하며, 124 KB `.wasm` 코어가 `StringArena` 인터닝과 컬럼형 배열로 적재한 뒤 Canvas 히스토그램과 60fps 가상 스크롤 그리드로 시각화합니다.
+
+25만 행(33.41 MB) JSONL 기준 **166.6 ms(200.6 MB/s)** 로 컬럼화하고, 전체 텍스트 스캔은 **11.42 ms** 로 순수 JS(`47.43 ms`) 대비 4.15배 빠릅니다.
+
 ---
 
 ## 작업의 성격
@@ -64,12 +76,12 @@ Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런�
 ## 기술 스택
 
 ```
-언어      C++17/20 · C · Java
-UI        Qt 6 · MFC · Scintilla
-데이터    JDBC · DuckDB · Parquet · Apache Arrow
+언어      C++17/20 · C · Java · TypeScript
+UI        Qt 6 · MFC · Scintilla · React · HTML5 Canvas
+데이터    JDBC · DuckDB · Parquet · Apache Arrow · Gorilla TSDB
 암호      Mbed TLS 4.x (PSA Crypto) · Argon2 · bcrypt · JWT · ACME
-빌드      CMake · MSVC · Clang · GCC · GitHub Actions
-플랫폼    Windows · macOS (Intel/Apple Silicon) · Linux
+빌드      CMake · Emscripten (WASM) · MSVC · Clang · GCC · GitHub Actions
+플랫폼    Windows · macOS (Intel/Apple Silicon) · Linux · WebAssembly
 ```
 
 ---
