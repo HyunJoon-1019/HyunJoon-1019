@@ -39,6 +39,12 @@ Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런�
 
 크래시 핸들러 안에서는 `malloc` 도 `printf` 도 쓸 수 없기 때문에 async-signal-safe 라이터를 따로 만들었고, 모든 `new`/`delete` 를 뮤텍스로 추적하면 프로그램이 직렬화되므로 할당 테이블을 lock-free 로 구현했습니다.
 
+**[SecurityKit](https://github.com/HyunJoon-1019/SecurityKit)** [![](https://github.com/HyunJoon-1019/SecurityKit/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/SecurityKit/actions/workflows/headers.yml) — C++17 크로스플랫폼 보안 유틸리티 라이브러리
+
+패스워드 저장, 파일 암호화, 토큰 발급, 감사 로그처럼 애플리케이션이 직접 다뤄야 하는 보안 기능을 20개 모듈로 묶었습니다. 암호 primitive 는 Mbed TLS 4.1.0 의 PSA Crypto API 에 맡기고, PSA 에 없는 Argon2id 와 bcrypt 는 RFC 9106 과 OpenBSD 구현을 보고 직접 작성했습니다. 패스워드를 받는 모든 API 가 `SecureString` 을 요구해, 호출부가 평문을 `std::string` 에 담아 두면 타입 단계에서 걸립니다.
+
+검증은 **외부에서 공표된 벡터로만** 판정합니다. 자기가 만든 해시를 자기가 다시 읽는 왕복 테스트는 구현이 표준과 전혀 다른 값을 내도 전부 통과하기 때문입니다 — 직접 쓴 Argon2id 와 bcrypt 가 실제로 그 상태였고, 표준 벡터를 넣고 나서야 드러났습니다. 지금은 119건이 Release · Debug 양쪽에서 통과하고, 기대값 자체도 CI 가 파이썬으로 다시 계산해 대조합니다(Argon2 는 독립 구현을 함께 넣어 RFC 9106 공표 벡터부터 스스로 검증합니다).
+
 ---
 
 ## 작업의 성격
@@ -61,7 +67,7 @@ Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런�
 언어      C++17/20 · C · Java
 UI        Qt 6 · MFC · Scintilla
 데이터    JDBC · DuckDB · Parquet · Apache Arrow
-암호      Mbed TLS 4.x (PSA Crypto) · ACME
+암호      Mbed TLS 4.x (PSA Crypto) · Argon2 · bcrypt · JWT · ACME
 빌드      CMake · MSVC · Clang · GCC · GitHub Actions
 플랫폼    Windows · macOS (Intel/Apple Silicon) · Linux
 ```
