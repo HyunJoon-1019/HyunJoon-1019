@@ -57,6 +57,22 @@ Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런�
 
 25만 행(33.41 MB) JSONL 기준 **166.6 ms(200.6 MB/s)** 로 컬럼화하고, 전체 텍스트 스캔은 **11.42 ms** 로 순수 JS(`47.43 ms`) 대비 4.15배 빠릅니다.
 
+**[CanonDB](https://github.com/HyunJoon-1019/CanonDB)** [![](https://github.com/HyunJoon-1019/CanonDB/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/CanonDB/actions/workflows/headers.yml) — C++20 고정 폭 스키마 임베디드 파일 RDBMS 엔진
+
+ChronoStore 가 시계열 저장 엔진이었다면, CanonDB 는 **관계형 엔진**을 같은 방식으로 바닥부터 만든 것입니다. 8KB 페이지, Clock 버퍼 풀, 고정 키 B+Tree 영속 인덱스, MVCC Snapshot Isolation, 페이지 델타 기반 ARIES Redo/Undo WAL 을 직접 구현했고, SQL 실행기(`JOIN` · `GROUP BY` · `ORDER BY` · `EXPLAIN`)와 REPL CLI, 순수 C11 ABI, 그리고 그 위에 Python(DB-API 2.0) · Node · JDBC 4.2 · ODBC 3.8 드라이버 네 종을 올렸습니다.
+
+설계의 중심은 **모든 컬럼이 고정 폭**이라는 제약입니다. 그래서 슬롯 디렉터리도 간접 참조도 오버플로 체인도 없고, 슬롯 주소가 산술 한 줄(`page_base + 40 + bitmap + s * row_stride`)로 나옵니다. CLOB · BLOB 을 추가할 때도 이 규칙을 깨지 않았습니다 — 슬롯에는 20바이트 `LobRef` 포인터만 들어가고 실제 바이트는 별도 페이지 체인에 두되, 읽을 때 체인 순환 · 청크 CRC · 길이 · 스트림 CRC 를 각각 확인합니다.
+
+가장 공들인 쪽은 **공간 회수**입니다. MVCC 는 `UPDATE` 마다 구 버전을 남기는데, 그걸 회수하지 않으면 파일이 무한히 커집니다. 200행 테이블에 전체 `UPDATE` 를 20회 돌리면 56 KB → 632 KB 가 되는데, `VACUUM` 이 죽은 슬롯 4,000개와 빈 페이지 76개를 걷어내고 파일 말미를 물리 절단해 **56 KB 로 되돌립니다.** 인덱스 엔트리를 먼저 지운 뒤 슬롯을 비워 dangling RID 를 남기지 않습니다.
+
+11,000행 적재(B+Tree 인덱스 3개 구축 포함) 기준 **17,003 rows/sec**(646.93 ms), B+Tree 포인트 조회 `p50=0.008 ms`, `10k × 1k` HashJoin + GroupBy 집계 `p50=3.419 ms` 를 기록합니다. ctest 20 케이스가 Windows · Linux · macOS Debug · Release 에서 통과하고, 다중 스레드 트랜잭션 스트레스 테스트를 Clang ThreadSanitizer 빌드로 함께 돌립니다.
+
+**[Canon Studio](https://github.com/HyunJoon-1019/CanonStudio)** [![](https://github.com/HyunJoon-1019/CanonStudio/actions/workflows/protocol.yml/badge.svg)](https://github.com/HyunJoon-1019/CanonStudio/actions/workflows/protocol.yml) — CanonDB 전용 데스크톱 IDE 및 엔진 인스펙터 (Electron · React · TypeScript)
+
+쿼리를 돌리는 도구가 아니라 **엔진이 디스크에 무엇을 썼는지 보는 도구**입니다. 8KB 페이지를 바이트 단위로 펼쳐 영역별로 색칠하고, B+Tree 노드를 타고 내려가고, WAL 프레임을 훑고, 크래시 복구를 일부러 유발해 전후를 비교합니다. 핵심은 **베이스라인 대비 8KB 바이너리 diff** 로, 작업 전 페이지를 고정해 두고 8,192바이트 중 바뀐 바이트만 오프셋과 함께 짚어줍니다. CRC 필드 하나나 슬롯 비트 하나가 틀려도 테스트는 통과하는데 복구만 깨지는 종류의 버그를 잡으려고 만들었습니다.
+
+엔진은 Electron 프로세스에 적재하지 않고 **별도 프로세스**로 띄워 줄 단위 JSON 으로 통신합니다. 크래시 복구를 유발하는 기능이 앱을 함께 끌고 내려가지 않게 하려는 선택이었고, Electron 버전마다 네이티브 ABI 를 재빌드하는 문제도 함께 피했습니다. Monaco 기반 SQL 편집기에 CanonDB 전용 토크나이저와 실시간 린팅(미지 테이블 · 컬럼, 고정 폭 규칙 위반)을 붙였고, UI 는 한국어 · 영어를 런타임에 전환합니다.
+
 ---
 
 ## 작업의 성격
@@ -76,11 +92,13 @@ Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런�
 ## 기술 스택
 
 ```
-언어      C++17/20 · C · Java · TypeScript
-UI        Qt 6 · MFC · Scintilla · React · HTML5 Canvas
-데이터    JDBC · DuckDB · Parquet · Apache Arrow · Gorilla TSDB
+언어      C++17/20 · C · Java · Python · TypeScript
+UI        Qt 6 · MFC · Scintilla · React · Electron · Monaco · HTML5 Canvas
+데이터    JDBC · ODBC · DuckDB · Parquet · Apache Arrow · Gorilla TSDB
+스토리지  8KB 페이지 · B+Tree · MVCC Snapshot Isolation · ARIES WAL · CRC-32
 암호      Mbed TLS 4.x (PSA Crypto) · Argon2 · bcrypt · JWT · ACME
 빌드      CMake · Emscripten (WASM) · MSVC · Clang · GCC · GitHub Actions
+검증      GoogleTest · vitest · AddressSanitizer · ThreadSanitizer
 플랫폼    Windows · macOS (Intel/Apple Silicon) · Linux · WebAssembly
 ```
 
