@@ -14,7 +14,7 @@ Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런�
 
 | 구성 | 역할 | 규모 |
 |---|---|---:|
-| [**DBExplorer**](https://github.com/HyunJoon-1019/DBExplorer) | 본체 · 코어 · DB 플러그인 29종 | 126,299줄 |
+| [**DBExplorer**](https://github.com/HyunJoon-1019/DBExplorer) [![](https://github.com/HyunJoon-1019/DBExplorer/actions/workflows/docs.yml/badge.svg)](https://github.com/HyunJoon-1019/DBExplorer/actions/workflows/docs.yml) | 본체 · 코어 · DB 플러그인 29종 | 126,299줄 |
 | └ DBExplorer-Probe | 27종 DB 3계층 자동 검증 스위트 | 29,364줄 |
 | [**JDBCHelper**](https://github.com/HyunJoon-1019/JDBCHelper) [![](https://github.com/HyunJoon-1019/JDBCHelper/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/JDBCHelper/actions/workflows/headers.yml) | JNI 브리지 + 내장 JVM + SSH 터널링 | 78,732줄 |
 | [**DBExplorerUI**](https://github.com/HyunJoon-1019/DBExplorerUI) [![](https://github.com/HyunJoon-1019/DBExplorerUI/actions/workflows/headers.yml/badge.svg)](https://github.com/HyunJoon-1019/DBExplorerUI/actions/workflows/headers.yml) | Qt 컴포넌트 라이브러리 42종 | 23,289줄 |
@@ -33,7 +33,7 @@ Qt 6 기반 멀티 DBMS 도구입니다. 데이터베이스별 기능을 **런�
 
 오류는 예외 대신 `Result<T>` 로 돌려 C ABI 경계를 안전하게 넘기고, 모든 모듈이 `IModule` 공통 수명주기를 따릅니다. 검증 테스트는 GoogleTest 기반 27종 174개 케이스로 전부 통과하며, 네트워크는 실제로 서버를 띄워 통신시키는 통합 테스트를 포함합니다. AddressSanitizer 를 켠 Debug 빌드에서도 같은 174개가 통과합니다.
 
-**[Sentinel](https://github.com/HyunJoon-1019/Sentinel)** — Header-only C++ 크래시 포렌식 라이브러리 (Windows · macOS)
+**[Sentinel](https://github.com/HyunJoon-1019/Sentinel)** [![](https://github.com/HyunJoon-1019/Sentinel/actions/workflows/integrity.yml/badge.svg)](https://github.com/HyunJoon-1019/Sentinel/actions/workflows/integrity.yml) — Header-only C++ 크래시 포렌식 라이브러리 (Windows · macOS)
 
 크래시가 나면 어느 스레드가 어떤 메모리 객체 때문에 죽었는지, **할당 → 해제 → 크래시** 생명주기를 스택 트레이스와 함께 리포트로 남깁니다. Use-After-Free · Double Free · 버퍼 오버플로 · 크로스 스레드 해제 · 데드락을 탐지하고, 결과를 텍스트 · JSON · Graphviz DOT 세 형식으로 출력합니다.
 
