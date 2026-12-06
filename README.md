@@ -30,6 +30,10 @@ Windows · macOS · Linux 에서 동작하는 라이브러리를 설계하고, �
 
 **디스크 포맷은 바이트 오프셋 단위로 공개 명세**([`docs/SPECIFICATION.md`](https://github.com/HyunJoon-1019/CanonDB/blob/main/docs/SPECIFICATION.md))로 적어 두었습니다. 외부 툴이 `.cdb` · `.cdb.wal` 를 직접 파싱할 수 있게 하려는 목적이기도 하지만, 더 큰 이유는 **명세가 틀리면 바로 드러나게** 하려는 것이었습니다. 실제로 명세만 읽고 쓴 독립 리더로 파일 바이트를 해석해 엔진의 SQL 답과 맞춰 보는 식으로 검증합니다 — 헤더 CRC 범위, 카탈로그 직렬화, `row_stride` 계산, 페이지 수용량 불변식, B+Tree `max_keys` 공식과 `(key, RID)` 전순서, 8,172바이트를 넘는 LOB 청크 체인, WAL 프레임의 타입별 길이 공식까지 문서에 적힌 그대로 재현됩니다.
 
+드라이버는 **CanonDB 를 전혀 모르는 외부 도구에 붙여서** 확인했습니다. DBeaver 에 JDBC 드라이버만 Generic 으로 등록하면 테이블 · 컬럼 · 인덱스 메타데이터가 올라오고, DBeaver 가 그 메타데이터만으로 `CREATE TABLE` 을 역조립하고, CLOB · BLOB 셀이 내용 그대로 뜨고, `INNER JOIN` + `GROUP BY` + `ORDER BY` 질의가 돌아갑니다. 엔진 → C11 ABI → JNI → JDBC → 남의 GUI 까지 네 겹의 경계가 한 번에 맞물린다는 확인입니다.
+
+[![DBeaver 에서 CanonDB JDBC 드라이버로 조인·집계 질의](https://raw.githubusercontent.com/HyunJoon-1019/CanonDB/main/docs/images/jdbc-08-join-groupby.png)](https://github.com/HyunJoon-1019/CanonDB#외부-도구에서-실제로-붙여-보기-dbeaver--jdbc-42)
+
 적재 11,000행(B+Tree 인덱스 3개 구축 포함) **17,003 rows/sec**(646.93 ms), B+Tree 포인트 조회 `p50=0.008 ms`, `10k × 1k` HashJoin + GroupBy 집계 `p50=3.419 ms`. ctest 21 케이스가 Windows · Linux · macOS Debug · Release 에서 통과하고, 다중 스레드 트랜잭션 스트레스 테스트를 Clang ThreadSanitizer 빌드로 함께 돌립니다.
 
 ## Canon Studio — 엔진이 디스크에 무엇을 썼는지 보는 도구
